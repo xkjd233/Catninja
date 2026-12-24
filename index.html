@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>猫忍 · 断潮台 · 试玩版</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="猫忍第一战 · 断潮台。电脑键鼠试玩，按任意键开始与多奇对决。">
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="style.css">
+<body>
+<canvas id="stage" tabindex="0" aria-label="猫忍 · 断潮台，第三人称剑斗"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="sea" viewBox="0 0 48 48"><path d="M5 26C16 26 14 5 31 9C36 10 39 15 38 19C34 14 29 14 27 17C34 18 30 29 43 26M5 32Q12 35 19 30Q24 27 30 31T43 32M9 38Q14 39 19 36T29 36T39 38M20 19Q18 25 12 27M7 16L12 15M21 8L18 4"/></symbol>
+<symbol id="mist" viewBox="0 0 48 48"><path d="M7 32C-1 27 5 13 15 19C11 8 25 3 30 12C40 7 48 20 37 26C49 30 40 42 32 37C29 47 17 40 21 34C14 41 6 42 7 32ZM13 25C18 35 34 26 26 22C19 18 25 14 29 17M33 28Q31 34 27 34"/></symbol>
+<symbol id="slash" viewBox="0 0 48 48"><path d="M4 40Q13 17 44 6L33 15Q18 24 4 40ZM16 41Q22 24 44 17Q28 28 16 41ZM27 41L43 28L32 41M5 28L5 13M1 20H10"/></symbol>
+<symbol id="bottle" viewBox="0 0 48 48"><path d="M19 5L30 5 28 10 20 10ZM28 11Q28 14 35 20Q39 24 34 28Q45 44 23 43Q2 42 14 28Q9 22 17 17Q21 14 20 11ZM13 27H34L41 23M32 29L40 36M18 32Q14 37 21 38"/></symbol>
+</defs></svg>
+<audio hidden aria-hidden="true" id="theme" loop preload="auto" src="title.mp3"></audio>
+<audio hidden aria-hidden="true" id="bgm" loop preload="auto" src="duel.mp3"></audio>
+<button id="title" type="button" aria-label="猫忍 · 第一战 断潮台，按任意键或点击开始游戏">
+ <span class="wordmark">
+  <svg class="circleInk" viewBox="0 0 400 400" aria-hidden="true">
+   <g fill="currentColor" stroke="none">
+    <path d="M362 247C349 320 288 376 208 378C111 384 24 318 18 214C10 116 92 29 193 24C275 21 342 68 364 134C318 65 256 49 217 51C110 51 63 130 65 208C67 291 135 350 216 346C293 341 337 302 362 247Z"/>
+    <path d="M365 142Q306 46 209 49C99 52 28 136 47 235Q63 311 131 343Q69 292 76 218C80 131 125 85 192 74Q297 55 365 142ZM357 125Q296 50 224 49L233 52Q319 72 357 125ZM359 222C331 384 77 384 76 196Q78 300 178 327Q287 354 359 222Z"/>
+    <path d="M54 335Q4 269 12 186T86 56Q9 113 9 218T54 335ZM371 236Q334 358 226 365L188 362Q279 363 316 318L334 300L342 296Z"/>
+   </g>
+   <path d="M311 337C82 489-144 92 178 18M116 298C36 216 92 98 167 80M85 262C-19 60 301 -59 372 164M300 340Q343 311 365 246" stroke="currentColor" stroke-width="1.7" stroke-dasharray="39 2 11 6 102 2"/>
+  </svg>
+  <span class="logo">猫<span>忍</span></span>
+  <span class="stamp"><svg><use href="#sea"/></svg></span>
+  <span class="duel-title">断潮台</span>
+  <span class="press loadingText" role="status"><i></i>正在载入断潮台<i></i></span><span class="press"><i></i>按任意键开始游戏<i></i></span>
+  <span id="themeHint" hidden>点击右键听序曲</span>
+ </span>
+</button>
+<div id="curtain" hidden></div>
+<main id="hud" hidden>
+ <canvas id="ink" hidden role="img" aria-label="斬" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
+ <div id="shade"></div><div id="damage"></div><div id="bloom"></div>
+ <div id="mouseHint" role="status" hidden></div>
+ <div class="chapter"><div class="stamp"><svg><use href="#sea"/></svg></div><div><small>第 一 战</small><h1>断潮台</h1></div></div>
+ <div class="timer"><span id="clock">00:00</span><button id="pause" title="游戏菜单 P" aria-label="游戏菜单"><i></i><i></i><i></i></button></div>
+ <div id="enemy">
+  <div class="label"><span class="medallion"></span><strong>守潮将 · 多奇</strong><span class="medallion"></span></div>
+  <div class="health"><div class="delayed" id="bossLoss"></div><div class="life" id="bossHp"></div></div>
+  <div class="posture"><div id="bossPost"></div></div>
+  <div id="phase">壹 之 阵</div>
+ </div>
+ <div class="dot" id="lock"></div><div id="sceneLine"></div>
+ <div id="danger" hidden>危</div><div id="collision"></div><div id="call"></div><div id="alert"></div>
+ <aside id="timing" hidden><small>上次应对</small><span></span><em></em></aside>
+ <aside id="chain"><strong>0</strong><small>连弹</small></aside>
+ <div id="player">
+  <div class="frame"><img alt="猫忍" id="portrait"></div>
+  <div id="vitals">
+   <div class="row"><b>猫忍</b><small id="action">持刀</small><strong id="hp">100</strong><em> / 100</em></div>
+   <div class="health"><div id="hpLoss" class="delayed"></div><div id="hpBar" class="life"></div></div>
+   <div id="energy"><div id="blue"></div></div>
+   <div class="medicine"><kbd>R</kbd>回春丸 <i></i><i></i></div>
+  </div>
+ </div>
+ <div id="self"><div id="hint"></div><div id="poiseText">架势</div><div class="posture"><div id="post"></div></div></div>
+ <div class="skills">
+  <div><div class="seal" id="smoke"><svg><use href="#mist"/></svg><span id="cool"></span></div><kbd>Q</kbd> 烟遁</div>
+  <div><div class="seal" id="ult"><svg><use href="#slash"/></svg><span id="fill"></span></div><kbd>F</kbd> 镜斩</div>
+ </div>
+ <div class="strip"><span><kbd>WASD</kbd>移动</span><span><kbd>Shift</kbd>闪避 · 长按疾跑</span><span><kbd>左键 / J</kbd>斩击 · 第一次忍杀</span><span><kbd>右键 / K</kbd>格挡 · 弹刀</span><span><kbd>空格</kbd>跳跃 · 踩头</span><span><kbd>L</kbd>重击</span><span><kbd>P</kbd>暂停 · 对练</span></div>
+</main>
+<div id="panel" hidden><article>
+ <div class="stamp"><svg><use href="#sea"/></svg></div><div class="sub">第 一 战　/　断 潮 台</div>
+ <h2 id="heading"></h2>
+ <section id="guide">
+  <p id="openingStory">BLG 夺冠后，仇家血洗了猫忍的村子。循着半枚铜符，猫忍一路追到断潮台。<br>当年参与屠村的<b>守潮将 · 多奇</b>，就守在这里。</p>
+  <p class="duelTip">连弹两刀后点左键回刃。第一阵靠近红点按左键破面。第二阵见「斬」按住 Ctrl，划动鼠标出刀。</p>
+  <div class="columns">
+   <div><kbd>WASD</kbd> 移动　<kbd>Shift</kbd> 按住疾跑　<kbd>C</kbd> 蹲伏</div>
+   <div><kbd>左键 / J</kbd> 斩击，按住连斩，有破绽时回刃</div>
+   <div><kbd>右键 / K</kbd> 弹刀，按住格挡并加快恢复架势</div>
+   <div><kbd>L</kbd> 重击，蓄满后松开施放居合</div>
+   <div><kbd>Shift</kbd> 闪避，亮红光时踏刃</div>
+   <div><kbd>空格</kbd> 跳过下段横扫，空中再按一次踩头</div>
+   <div><kbd>R</kbd> 捏碎回春丸，每颗恢复 42 点生命</div>
+   <div><kbd>Q</kbd> 烟遁　<kbd>F</kbd> 影气蓄满时施放镜斩</div>
+   <div><kbd>Tab / 中键</kbd> 切换锁定　<kbd>V</kbd> 回正视角</div>
+   <div><kbd>鼠标 / 方向键</kbd> 自由视角　<kbd>滚轮</kbd> 远近</div>
+   <div><kbd>P / Esc</kbd> 暂停　<kbd>G</kbd> 全屏</div>
+   <div><kbd>M</kbd> <button id="audio">关闭声音</button>　<kbd>I</kbd> <button id="aids">关闭招式提示</button></div>
+  </div>
+  <p class="tip">沉岳、拔刀闪金光时近身按 L 拼刀。交刃处再次闪光，点右键拨开，接左键追击。</p>
+  <div id="musicCtl"><label for="musicLevel">配乐音量</label><input type="range" id="musicLevel" aria-label="配乐音量" min="0" max="100" step="1" value="42"><output for="musicLevel" id="musicOut">42%</output></div>
+  <div class="speed" id="fidelity" aria-label="画质"><span>画面</span><div>
+   <button data-gfx="lean" title="降低渲染分辨率和雨量，关闭实时阴影">流畅</button>
+   <button data-gfx="normal" title="中等阴影和雨量，画面宽度上限 1600 像素">均衡</button>
+   <button data-gfx="fine" title="完整雨幕和高分辨率阴影，画面宽度上限 2070 像素">精细</button>
+  </div></div>
+  <div id="listen" aria-label="试听战斗音效"><b>试听</b>
+   <button data-sample="block">格挡</button><button data-sample="perfect" title="连续点击切换三种轻弹音效">轻弹</button><button data-sample="heavy">重弹</button><button data-sample="boss">被振刀</button><button data-sample="fracture">破势</button>
+  </div>
+
+ </section>
+ <section id="reveal" hidden aria-label="多奇的供词">
+  <div class="tally" aria-hidden="true">
+   <span class="shard found"></span><span class="shard taken"></span>
+  </div>
+  <div class="testimony">
+   <p>猫忍取下多奇胸前的半枚铜符。两半相合，断口分毫不差。</p>
+   <p><b>猫忍</b>「谁下的令？」</p>
+   <p><b>多奇</b>「<strong>原神幕府</strong>。那夜，接令的可不止我一个。」</p>
+  </div>
+ </section>
+ <div id="resultGrade" hidden><strong></strong><div><b></b><small></small></div></div>
+ <div id="report"></div><div id="advice"></div>
+ <section id="drills" aria-label="招式对练">
+  <div class="practiceTitle"><strong>招式对练</strong><span>重置本局 · 双方不掉血</span><button data-drill="forms" title="依次对练断潮三叠、燕返、踏浪、藏锋和怒潮">断潮流 · 五式连练</button></div>
+  <div class="lessons">
+   <button data-drill="pair"><b>双刀弹反</b><small>两次金光各接一刀</small></button>
+   <button data-drill="exchange"><b>攻防转换</b><small>先攻两刀，再接还击</small></button>
+   <button data-drill="stab"><b>突刺应对</b><small>红光踏刃或弹刀</small></button>
+   <button data-drill="low"><b>下段踩头</b><small>跳过绯光再按空格</small></button>
+   <button data-drill="leap"><b>落地变招</b><small>跳劈之后辨危招</small></button>
+   <button data-drill="skirt"><b>侧闪回斩</b><small>侧身避刀，左键回击</small></button>
+   <button data-drill="wave"><b>潮浪</b><small>浪到脚边起跳</small></button>
+   <button data-drill="bind"><b>重击拼刀</b><small>金光按 L，交刃再按右键</small></button>
+   <div class="speed"><span>对练速度</span><div><button data-speed="0.75" aria-pressed="false">75%</button><button data-speed="1" aria-pressed="true">原速</button></div></div>
+  </div>
+ </section>
+ <footer><button id="resume">继续对决</button><button id="retry">再战　T</button><button id="gallery">观武</button><button id="studyCut" title="直接练习破势后的 3.6 秒自由斩切，会重置当前对局">终斩演练</button><button id="toTitle">返回标题</button></footer>
+</article></div>
+<div id="fault" hidden>场景未能启动。请刷新重试，或使用已开启硬件加速的电脑版 Edge 或 Chrome。</div>
+<!-- The MIT License
+
+Copyright © 2010-2023 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+ -->
+<script>window.onerror=()=>{if(!document.body.dataset.live)document.getElementById('fault').hidden=false}</script>
+<script defer fetchpriority="high" src="three.min.js" onerror="document.getElementById('fault').hidden=false"></script>
+<script defer fetchpriority="high" src="characters.js" onerror="document.getElementById('fault').hidden=false"></script>
+<script defer fetchpriority="high" src="sounds.js" onerror="document.getElementById('fault').hidden=false"></script>
+<script defer fetchpriority="high" src="game.js" onerror="document.getElementById('fault').hidden=false"></script>
+</body></html>
